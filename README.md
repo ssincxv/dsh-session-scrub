@@ -31,15 +31,15 @@
 **桌面版（DeepSeek Harness 应用）**：桌面版只能用自带 CLI 管理 `desktop` profile，普通 `dsh` 命令管不了它。
 
 ```sh
-"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-session-scrub
+"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "file:C:/path/to/dsh-session-scrub-1.1.0.tgz"
 ```
 
-装在别处就把前半段换成 `<安装目录>\resources\runtime\cli\bin\dsh.cmd`。也可以在 DSH 的**插件市场**里按包名 `dsh-session-scrub` 安装（市场和 profile 用同一个 npm 源即可）。
+装在别处就把前半段换成 `<安装目录>\resources\runtime\cli\bin\dsh.cmd`。在本仓库运行 `npm pack` 生成安装包，再替换命令中的安装包路径。
 
 **Web / TUI 版**：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-session-scrub
+dsh plugin --profile <你的 profile> add file:/path/to/dsh-session-scrub-1.1.0.tgz
 ```
 
 也可以从本地目录或 tgz 安装：
@@ -92,8 +92,8 @@ dsh plugin --profile <你的 profile> add file:/path/to/dsh-session-scrub
 
 ### 兼容性
 
-- **已验证**：DSH `0.2.2-rc.1` · Windows 11 · Node 24。没有在 macOS/Linux 上实机验证。
-- **预期兼容**：DSH `0.2.2-rc.2`（同一 patch 线，会话层接口未变）。
+- 1.1.0 面向 DSH `0.3.0-rc.2` 的默认 JSONL 会话存储。独立 CLI 的 Node.js 要求为 `^24.22.3 || >=26.13.1`。
+- 插件会拒绝缺少独立 JSONL 日志的目标会话，包括 SQLite 存储的会话。
 - 只依赖公开服务（`connection.fetch`、`webServer`、`sessionPersistence`、`sessionQuery`、`workspaceRegistry`、`schedule`、`agents`）与上面那一个内部方法。
 - DSH 升级后如果会话层接口变动，插件可能失效——失效时表现为菜单点不动或提示“无法确定 DSH 主目录”，不会误删。
 
@@ -134,15 +134,15 @@ keeps attachment objects younger than the draft grace window; never touches fork
 **Desktop app**: only the CLI bundled with the app can manage the reserved `desktop` profile.
 
 ```sh
-"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-session-scrub
+"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "file:C:/path/to/dsh-session-scrub-1.1.0.tgz"
 ```
 
-For a custom install location, replace the leading path with `<install dir>\resources\runtime\cli\bin\dsh.cmd`. You can also install it from the DSH plugin marketplace by package name.
+For a custom install location, replace the leading path with `<install dir>\resources\runtime\cli\bin\dsh.cmd`. Run `npm pack` in this repository and use the resulting archive path in the command.
 
 **Web / TUI**:
 
 ```sh
-dsh plugin --profile <profile> add dsh-session-scrub
+dsh plugin --profile <profile> add file:/path/to/dsh-session-scrub-1.1.0.tgz
 ```
 
 Restart DSH afterwards, then refresh the page. Right-click a session →
@@ -155,7 +155,7 @@ Restart DSH afterwards, then refresh the page. Right-click a session →
 
 ### Compatibility
 
-Verified on DSH `0.2.2-rc.1`, Windows 11, Node 24; expected compatible with `0.2.2-rc.2`. Not verified on macOS/Linux.
+Version 1.1.0 targets DSH `0.3.0-rc.2` with its default JSONL session store. The standalone CLI requires Node.js `^24.22.3 || >=26.13.1`. The plugin refuses sessions without a dedicated JSONL log, including sessions stored in SQLite.
 
 ## License
 
