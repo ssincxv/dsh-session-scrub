@@ -1,17 +1,17 @@
 {
-  "name": "dsh-session-scrub",
-  "version": "1.1.0",
+  "name": "dsh-session-scrub-rc2",
+  "version": "1.2.0",
   "description": "Deep-clean one DeepSeek Harness session: remove its log, subagent children, scheduled tasks, workspace accounting, projection cache, spill files, and every attachment no other session still cites.",
   "type": "module",
   "license": "MIT",
   "author": "zhang-yuantong <v_zhang@icloud.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zhangyuantong/dsh-session-scrub.git"
+    "url": "git+https://github.com/ssincxv/dsh-session-scrub.git"
   },
-  "homepage": "https://github.com/zhangyuantong/dsh-session-scrub#readme",
+  "homepage": "https://github.com/ssincxv/dsh-session-scrub/tree/rc2-compat",
   "bugs": {
-    "url": "https://github.com/zhangyuantong/dsh-session-scrub/issues"
+    "url": "https://github.com/ssincxv/dsh-session-scrub/issues"
   },
   "icon": "icon.svg",
   "main": "lib/index.js",
@@ -42,7 +42,7 @@
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.3.0-rc.2"
+    "dsh": ">=0.3.0-rc.2 <=0.3.0-rc.3"
   },
   "dsh": {
     "bundle": {
@@ -59,7 +59,8 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.3.0-rc.2": "compatible"
+        "0.3.0-rc.2": "compatible",
+        "0.3.0-rc.3": "compatible"
       }
     }
   },

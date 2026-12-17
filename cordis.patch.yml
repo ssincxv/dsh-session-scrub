@@ -3,7 +3,7 @@
 # and every option below is optional.
 - insert:
     - id: dsh-session-scrub
-      name: dsh-session-scrub
+      name: dsh-session-scrub-rc2
       config:
         # Reclaim attachment objects no surviving session cites (default on).
         attachmentSweep: true

@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+
+### Changed
+
+- Declared compatibility with DSH `0.3.0-rc.2` and `0.3.0-rc.3` in `engines.dsh`,
+  so rc.3 no longer rejects the plugin as an incompatible version.
+
+## [1.1.0] - 2026-12-15
+
+### Changed
+
+- Adapted the browser registration, host routes, and cleanup guard to DSH
+  `0.3.0-rc.2` and its default JSONL session store. Sessions without a dedicated
+  JSONL log are refused before any deletion.
+- Published the fork as `dsh-session-scrub-rc2` on npm.
+
 ## [1.0.0] - 2026-11-10
 
 First public release.
