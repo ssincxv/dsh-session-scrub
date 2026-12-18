@@ -94,7 +94,7 @@ dsh plugin --profile <你的 profile> add file:/path/to/dsh-session-scrub
 
 ### 兼容性
 
-- 1.2.0 面向 DSH `0.3.0-rc.2` 与 `0.3.0-rc.3` 的默认 JSONL 会话存储。独立 CLI 的 Node.js 要求为 `^24.22.3 || >=26.13.1`。
+- 1.3.0 支持 DSH `0.3.0-rc.2`、`0.3.0-rc.3` 和 `0.3.0-rc.4` 的默认 JSONL 会话存储。独立 CLI 的 Node.js 要求为 `^24.22.3 || >=26.13.1`。
 - 插件会拒绝缺少独立 JSONL 日志的目标会话，包括 SQLite 存储的会话。
 - 只依赖公开服务（`connection.fetch`、`webServer`、`sessionPersistence`、`sessionQuery`、`workspaceRegistry`、`schedule`、`agents`）与上面那一个内部方法。
 - DSH 升级后如果会话层接口变动，插件可能失效——失效时表现为菜单点不动或提示“无法确定 DSH 主目录”，不会误删。
@@ -159,7 +159,7 @@ Restart DSH afterwards, then refresh the page. Right-click a session →
 
 ### Compatibility
 
-Version 1.2.0 supports DSH `0.3.0-rc.2` and `0.3.0-rc.3` with the default JSONL session store. The standalone CLI requires Node.js `^24.22.3 || >=26.13.1`. The plugin refuses sessions without a dedicated JSONL log, including sessions stored in SQLite.
+Version 1.3.0 supports DSH `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4` with the default JSONL session store. The standalone CLI requires Node.js `^24.22.3 || >=26.13.1`. The plugin refuses sessions without a dedicated JSONL log, including sessions stored in SQLite.
 
 ## License
 
