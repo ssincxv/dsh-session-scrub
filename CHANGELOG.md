@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-23
+
+- Require an expiring preview and check session ownership and activity again at confirmation.
+- Move logs to local recovery. Restore logs and reclaimed attachments with lib/restore.js.
+- Disable automatic orphan deletion. Limit spill cleanup to the current store and keep shared tasks and image caches.
+- Make attachment reclaim opt-in, check inventory and deadlines, and scope progress to each operation.
+- Add host, client, recovery and isolated Harness tests.
+
 ## [1.3.0] - 2026-12-19
 
 - Support DSH `0.3.0-rc.4` alongside rc.2 and rc.3 under the existing npm package name.

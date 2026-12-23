@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-scrub-rc2",
-  "version": "1.3.0",
-  "description": "Deep-clean one DeepSeek Harness session: remove its log, subagent children, scheduled tasks, workspace accounting, projection cache, spill files, and every attachment no other session still cites.",
+  "version": "1.4.0",
+  "description": "Preview DeepSeek Harness session cleanup and move selected JSONL logs to local recovery.",
   "type": "module",
   "license": "MIT",
   "author": "zhang-yuantong <v_zhang@icloud.com>",
@@ -23,6 +23,7 @@
   },
   "files": [
     "lib/index.js",
+    "lib/restore.js",
     "lib/logic.js",
     "lib/client.js",
     "cordis.patch.yml",

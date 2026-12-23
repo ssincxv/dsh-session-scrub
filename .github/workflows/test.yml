@@ -11,11 +11,12 @@ permissions:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        node: ['22.19', '24']
+        os: [ubuntu-latest, windows-latest]
+        node: ['24.22.3', '26.13.1']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +27,25 @@ jobs:
           node --check lib/index.js
           node --check lib/logic.js
           node --check lib/client.js
-      - name: Unit tests (pure logic)
+          node --check lib/restore.js
+      - name: Unit and route tests
         run: npm test
       - name: Package manifest check
         run: node -e "const p=require('./package.json');for(const f of p.files){if(!require('node:fs').existsSync(f)){console.error('missing shipped file:',f);process.exit(1)}};console.log('manifest ok')"
+
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dsh: ['0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: npm install -g pnpm@11.21.0
+      - run: npm install --prefix "$RUNNER_TEMP/harness" "@deepseek-ai/dsh@${{ matrix.dsh }}" --no-audit --no-fund
+      - run: |
+          export SCRUB_TEST_CLI="$RUNNER_TEMP/harness/node_modules/@deepseek-ai/dsh/lib/bin.js"
+          export SCRUB_TEST_PACKAGE="$PWD/$(npm pack --silent)"
+          node --test test/harness.test.js

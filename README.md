@@ -1,166 +1,65 @@
-# dsh-session-scrub
+# dsh-session-scrub-rc2
 
-[中文](#中文) | [English](#english)
+DeepSeek Harness 会话清理插件，基于 [zhangyuantong/dsh-session-scrub](https://github.com/zhangyuantong/dsh-session-scrub)，沿用 MIT 许可。1.4.0 支持 DSH 0.3.0-rc.2 至 rc.4 的默认 JSONL 存储。SQLite 和无法确认独立日志位置的会话会被拒绝。
 
-## 中文
+## 安装与使用
 
-给 DeepSeek Harness (DSH) 加一个**彻底清理会话**的入口：不只是删掉侧边栏那一行，而是把这个会话在本机留下的**所有**痕迹一起收走。
-
-官方只有「归档」（把会话藏起来，日志永远留在磁盘上），以及 `workspace` 的删除（保留会话）。本插件补的是**真正的删除**。
-
-### 和其他会话删除插件有什么不同
-
-| 能力 | dsh-session-scrub | dsh-session-purge | dsh-session-cleaner |
-|---|---|---|---|
-| 删除会话日志 | ✅ | ✅（移入回收站） | ✅ |
-| 工作区登记摘除 | ✅ | ✅ | ✅ |
-| 子代理（subagent）级联删除 | ✅ | — | — |
-| 定时任务联动删除 | ✅ | — | — |
-| 投影缓存清理 | ✅ | 部分 | — |
-| 临时溢出文件（spill）清理 | ✅ | — | — |
-| **附件引用感知回收**（只删无人引用的 blob） | ✅ | — | — |
-| 图片变体缓存清理 | ✅ | — | — |
-| 浏览器本地（草稿/右栏/排序）清理 | ✅ | — | — |
-| 孤儿会话自愈 | ✅ | — | — |
-| 可撤销（回收站） | ❌ | ✅ | ❌ |
-
-一句话：**它们管“删掉那一条”，本插件管“删干净”。**
-
-### 安装
-
-在添加插件窗口选择 npm 官方源并输入完整包名 `dsh-session-scrub-rc2`。如果已安装上游版 `dsh-session-scrub`，请先卸载上游版。两者使用相同的清理入口。
-
-**桌面版（DeepSeek Harness 应用）**：桌面版只能用自带 CLI 管理 `desktop` profile，普通 `dsh` 命令管不了它。
+在插件管理中选择 npm 官方源，输入 `dsh-session-scrub-rc2`。先确认安装版本为 1.4.0 或更高。原版 `dsh-session-scrub` 与本插件使用相同路由，不能同时启用。尚未发布的版本可以在源码目录运行 `npm pack`，再使用本地安装包。
 
 ```sh
-"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-session-scrub-rc2
+dsh plugin --profile web add file:/path/to/dsh-session-scrub-rc2-1.4.0.tgz
 ```
 
-装在别处就把前半段换成 `<安装目录>\resources\runtime\cli\bin\dsh.cmd`。
+桌面版请完全退出应用，再使用安装目录里的 `resources/runtime/cli/bin/dsh.cmd` 执行相同命令，将 profile 换成 `desktop`。重启后刷新页面。独立 CLI 需要 Node.js `^24.22.3 || >=26.13.1`。
 
-**Web / TUI 版**：
+1. 在侧边栏右键会话，选择「清理此会话…」和「预览范围」。
+2. 核对会话 ID、子代理和专属定时任务。预览两分钟内有效。范围变化时重新预览。
+3. 确认后，插件按父子顺序移动日志。父会话移动失败会保留其后代。缓存或工作区清理失败会单独提示。
+
+插件只处理当前目标和预览中列出的子代理。登记在工作区、已归档、已置顶或已加载的子代理会保留。工作区登记无法确认时只处理直接选择的目标。插件检查发起请求的页面当前打开的会话以及本宿主的运行状态，无法检测所有其他进程中的操作。请先关闭同时使用相同数据目录的其他实例。
+
+## 恢复与隐私
+
+**清理会将日志移到本地恢复目录，仍会占用磁盘空间。** 恢复目录不会自动过期，可能含敏感会话内容和任务信息。插件仅清理本机，云端副本不受影响。
+
+等附件处理结束，完全退出使用该目录的 Harness 实例。在源码或已解包的插件根目录执行以下命令，参数使用结果弹窗中的实际恢复目录。
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-session-scrub-rc2
+node lib/restore.js "D:/example/scrub-recovery/<操作 ID>"
 ```
 
-也可以从本地目录或 tgz 安装：
+工具只移回本次实际备份的附件和会话目录。发现同名目标或链接时停止，不覆盖现有内容。多文件恢复不具备事务性。中断后检查已恢复文件，再处理剩余项。重启后可能需要重新登记工作区。工作区归属、置顶、归档、专属定时任务、浏览器草稿、投影缓存和临时文件不会自动恢复。可参考恢复目录的 `plan.json` 手动重建任务，该文件记录的是计划范围。
 
-```sh
-dsh plugin --profile <你的 profile> add file:/path/to/dsh-session-scrub
-```
+## 配置
 
-装完**重启 DSH**（Host 半边只在启动时装载），然后刷新页面。
-
-### 使用
-
-会话行右键 → **彻底清理此会话** → 确认。
-
-删除分两段，弹窗里都能看到：
-
-1. **立即段**：删除日志目录、子代理会话、定时任务、工作区登记、投影缓存、spill 文件 → 会话立刻从侧边栏消失；
-2. **后台段**：扫描所有存活会话的附件引用，回收“谁都不引用”的附件对象，并在确实回收了对象时清空图片变体缓存。弹窗会实时显示进度（“已回收 N 个…”→“回收 X 个，保留 Y 个”）。
-
-### 会被保护、不会被删的东西
-
-- **正在运行的会话**：拒绝删除（提示“该会话正在运行”）；
-- **当前正在看的会话**：拒绝删除；
-- **仍有其它会话引用的附件**：保留（删除只会破坏别的会话里的图）；
-- **正在运行的子代理**：级联时跳过并提示；
-- **1 小时内的新附件**：保留（可能是你还没发出去的草稿附件）；
-- **fork 出去的新会话**：它们是独立会话，不受影响。
-
-### 配置（可选）
-
-装好后可在 profile 的 `cordis.patch.yml` 里覆盖，全部有默认值：
+在 profile 的 `cordis.patch.yml` 中覆盖以下默认值。升级后请检查旧配置，显式启用的附件回收仍会生效。
 
 ```yaml
 - id: dsh-session-scrub
   config:
-    attachmentSweep: true        # 是否回收无人引用的附件
-    orphanSweep: true            # 删完是否顺带清理孤儿会话
-    orphanMinimumAgeHours: 24    # 多久没主人的会话才算孤儿
-    draftGraceMinutes: 60        # 新附件保护窗口
-    sweepBudgetSeconds: 90       # 后台回收的时间上限
-    diagnostics: false           # 是否挂载只读诊断路由（开发用）
+    attachmentSweep: false
+    orphanSweep: false
+    orphanMinimumAgeHours: 24
+    draftGraceMinutes: 60
+    sweepBudgetSeconds: 90
+    diagnostics: false
 ```
 
-### 边界与风险
+- `orphanSweep` 开启后仅预览未登记候选数量。年龄从创建时间计算。缺少创建时间的会话不会入选。
+- `attachmentSweep` 开启后仅检查被移走会话的结构化附件引用。保留其他会话引用的对象和保护期内的新对象。发现未知文件、缺失路径、读取失败或清单变化时停止回收。附件进入同一恢复目录。图片变体缓存由多个会话共享，插件保留该缓存。
+- 时间预算覆盖读取、核对和移动阶段。同步系统调用无法强制中断，超时会在下一检查点停止，已移走的对象可从恢复目录取回。
+- 暂存文件仅清理宿主提供的当前 spill 根目录内对应的子目录。工作区解绑依赖 Harness 的 `detachSession` 方法。
 
-- **删除不可撤销**。本插件不提供回收站；需要可撤销请用 `dsh-session-purge`。
-- **只会删本机数据**：已经上传到服务端的会话日志副本无法删除。
-- **不会动别处的引用**：其它会话日志里提到它的文字、飞书/IM 侧的绑定都保留（删完后 IM 侧会提示“找不到会话”）。
-- **依赖一个非公开方法**：从工作区登记里摘除会话用的是 `detachSession`。若某个 DSH 版本没有它，插件会提示“该行可能残留”而不是静默失败。
+## 测试
 
-### 兼容性
-
-- 1.3.0 支持 DSH `0.3.0-rc.2`、`0.3.0-rc.3` 和 `0.3.0-rc.4` 的默认 JSONL 会话存储。独立 CLI 的 Node.js 要求为 `^24.22.3 || >=26.13.1`。
-- 插件会拒绝缺少独立 JSONL 日志的目标会话，包括 SQLite 存储的会话。
-- 只依赖公开服务（`connection.fetch`、`webServer`、`sessionPersistence`、`sessionQuery`、`workspaceRegistry`、`schedule`、`agents`）与上面那一个内部方法。
-- DSH 升级后如果会话层接口变动，插件可能失效——失效时表现为菜单点不动或提示“无法确定 DSH 主目录”，不会误删。
-
-### 开发
-
-```sh
-node --test test/*.test.js
-```
-
-`lib/logic.js` 是纯函数（配置归一化、孤儿判定、附件引用解析、路径守卫、告警折叠），测试只覆盖它；`lib/index.js` 只有副作用。
+运行 `npm test`。真实宿主测试需设置 `SCRUB_TEST_CLI` 为 DSH 的 JS 入口、`SCRUB_TEST_PACKAGE` 为本地 tgz 路径，可选 `SCRUB_TEST_NODE` 指定运行时。测试使用独立临时目录。
 
 ## English
 
-Adds **deep scrubbing** of one DSH session: not just removing the sidebar row, but
-reclaiming everything the session left on this machine — its log, subagent children,
-scheduled tasks that reference it, workspace accounting, projection cache, spill files,
-and every attachment no other session still cites.
+Version 1.4.0 supports the default JSONL backend of DeepSeek Harness 0.3.0-rc.2 through rc.4. Install `dsh-session-scrub-rc2`, restart Harness, right-click a session and preview the IDs and exclusive tasks before confirming. Disable the upstream package first. Orphan detection is advisory only. Attachment reclaim defaults to off. Shared image caches are retained.
 
-Official DSH only offers *archive* (hide the row, keep the log forever). This plugin
-performs the actual removal.
-
-### How it differs
-
-- **vs. `dsh-session-purge`** (recycle bin): purge is undoable but moves only the
-  session directory; this plugin additionally cascades subagents, removes schedules,
-  clears projection cache/spill, and reclaims unreferenced attachments.
-- **vs. `dsh-session-cleaner`**: cleaner deletes the row; this plugin also cleans the
-  derived state around it.
-
-### Safety
-
-Refuses running sessions and the session currently open in the conversation view;
-keeps attachments still cited by any surviving session; skips running subagents;
-keeps attachment objects younger than the draft grace window; never touches forks.
-
-### Install
-
-Select the official npm registry in Add Plugin and enter `dsh-session-scrub-rc2`. Remove the upstream package `dsh-session-scrub` before installing this fork because both packages use the same scrub endpoints.
-
-**Desktop app**: only the CLI bundled with the app can manage the reserved `desktop` profile.
-
-```sh
-"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-session-scrub-rc2
-```
-
-For a custom install location, replace the leading path with `<install dir>\resources\runtime\cli\bin\dsh.cmd`.
-
-**Web / TUI**:
-
-```sh
-dsh plugin --profile <profile> add dsh-session-scrub-rc2
-```
-
-Restart DSH afterwards, then refresh the page. Right-click a session →
-**Scrub this session**.
-
-### Config
-
-`attachmentSweep`, `orphanSweep`, `orphanMinimumAgeHours`, `draftGraceMinutes`,
-`sweepBudgetSeconds`, `diagnostics` — see the Chinese section for a YAML example.
-
-### Compatibility
-
-Version 1.3.0 supports DSH `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4` with the default JSONL session store. The standalone CLI requires Node.js `^24.22.3 || >=26.13.1`. The plugin refuses sessions without a dedicated JSONL log, including sessions stored in SQLite.
+Logs and eligible attachments remain on disk under `scrub-recovery` until you manage them manually. Stop Harness and run `node lib/restore.js "<recovery directory>"` from the package directory. Restore refuses collisions. Workspace registration, task scheduling, browser drafts, cache and spill cleanup are not reversed. Avoid concurrent access by other instances.
 
 ## License
 
-MIT
+[MIT](LICENSE)

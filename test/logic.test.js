@@ -1,3 +1,4 @@
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -22,11 +23,13 @@ test('homeOf walks four levels up from a stored log', () => {
 })
 
 test('isSessionLogPath only admits logs inside the session store', () => {
-  const home = 'C:\\Users\\me\\.dsh'
-  assert.equal(isSessionLogPath(home, 'C:\\Users\\me\\.dsh\\sessions\\p\\s\\session.v4.jsonl.zstd'), true)
-  assert.equal(isSessionLogPath(home, 'C:\\Users\\me\\.dsh\\sessions\\session.v4.jsonl.zstd'), false)
-  assert.equal(isSessionLogPath(home, 'C:\\Users\\me\\.dsh\\sessions\\p\\s\\extra\\log.zstd'), false)
-  assert.equal(isSessionLogPath(home, 'D:\\elsewhere\\sessions\\p\\s\\log.zstd'), false)
+  const home = resolve('test-home')
+  const root = join(home, 'sessions')
+  assert.equal(isSessionLogPath(home, join(root, 'project', 'id', 'session.v4.jsonl.zstd')), true)
+  assert.equal(isSessionLogPath(home, join(root, 'id', 'session.v4.jsonl')), false)
+  assert.equal(isSessionLogPath(home, join(root, 'project', 'id', 'extra', 'session.v4.jsonl')), false)
+  assert.equal(isSessionLogPath(home, join(home, 'elsewhere', 'project', 'id', 'session.v4.jsonl')), false)
+  assert.equal(isSessionLogPath(home, join(root, 'project', 'id', 'unknown')), false)
   assert.equal(isSessionLogPath(home, ''), false)
   assert.equal(isSessionLogPath(home, undefined), false)
 })
@@ -41,6 +44,8 @@ test('pickAttachmentDigests reads only well-formed sha256 references', () => {
 
 test('parseConfig normalizes untrusted input', () => {
   assert.deepEqual(parseConfig(undefined), { ...DEFAULTS })
+  assert.equal(DEFAULTS.orphanSweep, false)
+  assert.equal(DEFAULTS.attachmentSweep, false)
   assert.deepEqual(parseConfig('nonsense'), { ...DEFAULTS })
   const custom = parseConfig({
     attachmentSweep: false,
@@ -71,6 +76,9 @@ test('findOrphans keeps accounted, live, young and parented sessions', () => {
     snap({ id: 'child-parent-alive', origin: 'subagent', parentSession: 'accounted', createdAt: old }),
     snap({ id: 'child-parent-gone', origin: 'subagent', parentSession: 'vanished', createdAt: old }),
     snap({ id: 'child-running', origin: 'subagent', parentSession: 'vanished', createdAt: old }),
+    snap({ id: 'unknown-age' }),
+    snap({ id: 'young-child', createdAt: now, origin: 'subagent', parentSession: 'gone' }),
+    snap({ id: 'fork', createdAt: old, origin: 'side' }),
     snap({ id: 'requested', origin: 'user', createdAt: old }),
   ]
   const orphans = findOrphans(
