@@ -7,12 +7,19 @@ import { tmpdir } from 'node:os'
 import { once } from 'node:events'
 import { zstdCompressSync } from 'node:zlib'
 import { setTimeout as wait } from 'node:timers/promises'
+import manifest from '../package.json' with { type: 'json' }
 
 const cli = process.env.SCRUB_TEST_CLI
 const runtime = process.env.SCRUB_TEST_NODE || process.execPath
 
 test('installed DSH protects an unrelated log and stops on damaged inventory', { skip: !cli, timeout: 60000 }, async context => {
   const home = mkdtempSync(join(tmpdir(), 'scrub-integration-'))
+  let host, exited
+  context.after(async () => {
+    if (host?.exitCode === null) host.kill()
+    if (exited) await exited
+    rmSync(home, { recursive: true, force: true, maxRetries: 3 })
+  })
   const env = { ...process.env, TEMP: home, TMP: home, TMPDIR: home, DSH_HOME: home }
   const args = [cli]
   if (runtime.endsWith('Harness.exe')) {
@@ -34,13 +41,8 @@ test('installed DSH protects an unrelated log and stops on damaged inventory', {
   const target = log('sample-target')
   const other = log('other')
   const damaged = log('broken', true)
-  const host = spawn(runtime, [...args, 'web', '--no-open', '--port', '0'], { env })
-  const exited = once(host, 'exit')
-  context.after(async () => {
-    if (host.exitCode === null) host.kill()
-    await exited
-    rmSync(home, { recursive: true, force: true, maxRetries: 3 })
-  })
+  host = spawn(runtime, [...args, 'web', '--no-open', '--port', '0'], { env })
+  exited = once(host, 'exit')
   host.stderr.resume()
   const [output] = await once(host.stdout, 'data', { signal: AbortSignal.timeout(20000) })
   const url = new URL(output.toString().match(/http:\/\/\S+/)[0])
@@ -63,6 +65,7 @@ test('installed DSH protects an unrelated log and stops on damaged inventory', {
   assert.ok(existsSync(join(report.recovery, 'sessions', '_no-cwd', 'sample-target', 'session.v4.jsonl.zstd')))
   for (let attempt = 0; attempt < 50; attempt++) {
     const status = await (await fetch(route + '-status?runId=' + report.runId, { headers })).json()
+    assert.equal(status.version, manifest.version)
     assert.equal(status.runId, report.runId)
     if (!status.running) {
       assert.match(status.error, /Unlisted session artifact/)

@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-scrub-rc2",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Preview DeepSeek Harness session cleanup and move selected JSONL logs to local recovery.",
   "type": "module",
   "license": "MIT",
@@ -43,7 +43,7 @@
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": ">=0.3.0-rc.2 <=0.3.0-rc.4"
+    "dsh": ">=0.3.0-rc.2 <=0.3.0-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -62,7 +62,8 @@
       "dshReleases": {
         "0.3.0-rc.2": "compatible",
         "0.3.0-rc.3": "compatible",
-        "0.3.0-rc.4": "compatible"
+        "0.3.0-rc.4": "compatible",
+        "0.3.0-rc.5": "compatible"
       }
     }
   },

@@ -1,13 +1,13 @@
 # dsh-session-scrub-rc2
 
-DeepSeek Harness 会话清理插件，基于 [zhangyuantong/dsh-session-scrub](https://github.com/zhangyuantong/dsh-session-scrub)，沿用 MIT 许可。1.4.0 支持 DSH 0.3.0-rc.2 至 rc.4 的默认 JSONL 存储。SQLite 和无法确认独立日志位置的会话会被拒绝。
+DeepSeek Harness 会话清理插件，基于 [zhangyuantong/dsh-session-scrub](https://github.com/zhangyuantong/dsh-session-scrub)，沿用 MIT 许可。1.5.0 支持 DSH 0.3.0-rc.2 至 rc.5 的默认 JSONL 存储。SQLite 和无法确认独立日志位置的会话会被拒绝。
 
 ## 安装与使用
 
-在插件管理中选择 npm 官方源，输入 `dsh-session-scrub-rc2`。先确认安装版本为 1.4.0 或更高。原版 `dsh-session-scrub` 与本插件使用相同路由，不能同时启用。尚未发布的版本可以在源码目录运行 `npm pack`，再使用本地安装包。
+在插件管理中选择 npm 官方源，输入 `dsh-session-scrub-rc2`。使用 rc.5 时如果仍显示旧版，请指定 `dsh-session-scrub-rc2@1.5.0`。原版 `dsh-session-scrub` 与本插件使用相同路由，不能同时启用。也可以下载 GitHub Release 的安装包，在本地安装。
 
 ```sh
-dsh plugin --profile web add file:/path/to/dsh-session-scrub-rc2-1.4.0.tgz
+dsh plugin --profile web add file:/path/to/dsh-session-scrub-rc2-1.5.0.tgz
 ```
 
 桌面版请完全退出应用，再使用安装目录里的 `resources/runtime/cli/bin/dsh.cmd` 执行相同命令，将 profile 换成 `desktop`。重启后刷新页面。独立 CLI 需要 Node.js `^24.22.3 || >=26.13.1`。
@@ -56,7 +56,7 @@ node lib/restore.js "D:/example/scrub-recovery/<操作 ID>"
 
 ## English
 
-Version 1.4.0 supports the default JSONL backend of DeepSeek Harness 0.3.0-rc.2 through rc.4. Install `dsh-session-scrub-rc2`, restart Harness, right-click a session and preview the IDs and exclusive tasks before confirming. Disable the upstream package first. Orphan detection is advisory only. Attachment reclaim defaults to off. Shared image caches are retained.
+Version 1.5.0 supports the default JSONL backend of DeepSeek Harness 0.3.0-rc.2 through rc.5. Install `dsh-session-scrub-rc2@1.5.0`, restart Harness, right-click a session and preview the IDs and exclusive tasks before confirming. Disable the upstream package first. Orphan detection is advisory only. Attachment reclaim defaults to off. Shared image caches are retained.
 
 Logs and eligible attachments remain on disk under `scrub-recovery` until you manage them manually. Stop Harness and run `node lib/restore.js "<recovery directory>"` from the package directory. Restore refuses collisions. Workspace registration, task scheduling, browser drafts, cache and spill cleanup are not reversed. Avoid concurrent access by other instances.
 

@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-26
+
+- Support DSH 0.3.0-rc.5 alongside rc.2 through rc.4 and check the active plugin version in each integration run.
+- Upgrading from npm 1.3.0 also brings the preview, local recovery and cleanup safeguards described in 1.4.0.
+
 ## [1.4.0] - 2026-12-23
 
 - Require an expiring preview and check session ownership and activity again at confirmation.
